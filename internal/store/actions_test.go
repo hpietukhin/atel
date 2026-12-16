@@ -98,7 +98,7 @@ func TestActionsNativeLifecycleReceiptTimesAndOriginalOutput(t *testing.T) {
 }
 
 func TestActionsEffectiveInputOverridesRewrittenProposals(t *testing.T) {
-	for _, harness := range []string{"omp", "codex"} {
+	for _, harness := range []string{"omp", "codex", "cursor"} {
 		starts := []bool{false}
 		if harness == "omp" {
 			starts = append(starts, true)

@@ -82,7 +82,7 @@ func costProjection(scope string) string {
  OR type IN ('before_provider_request','after_provider_response')
  OR (type NOT IN ('message_start','message_update','turn_end','agent_end') AND (json_type(body,'$.usage') IS NOT NULL OR json_type(body,'$.message.usage') IS NOT NULL))
  OR (type IN ('turn_end','agent_end') AND json_type(body,'$.usage') IS NOT NULL)))
- OR (harness = 'codex' AND (type IN ('turn.started','turn.completed','turn.failed','turn.aborted') OR json_type(body,'$.hook_event_name') IS NOT NULL OR json_type(body,'$.usage') IS NOT NULL))
+ OR (harness IN ('codex','cursor') AND (type IN ('turn.started','turn.completed','turn.failed','turn.aborted') OR json_type(body,'$.hook_event_name') IS NOT NULL OR json_type(body,'$.usage') IS NOT NULL))
  OR (harness = 'pi' AND type = 'message_end' AND json_extract(body,'$.message.role') = 'assistant')
  OR (harness NOT IN ('omp','codex','pi') AND (sequence = first_sequence OR json_type(body,'$.usage') IS NOT NULL OR json_type(body,'$.message.usage') IS NOT NULL))
  ORDER BY sequence`
@@ -240,7 +240,7 @@ func (o costObservation) record() cost.Record {
 		}
 		return r
 	}
-	if o.harness == "codex" && (o.Type == "turn.completed" || o.Type == "turn.failed" || o.Type == "turn.aborted") {
+	if (o.harness == "codex" || o.harness == "cursor") && (o.Type == "turn.completed" || o.Type == "turn.failed" || o.Type == "turn.aborted") {
 		r.Scope, r.State, r.Provider = "turn", "completed", o.text("native_provider")
 		r.Model, r.ServiceTier = o.text("native_model"), o.text("native_tier")
 		if o.Type == "turn.failed" {
@@ -301,10 +301,10 @@ func (o costObservation) record() cost.Record {
 		return r
 	}
 	costIssue(&r, "unsupported_accounting_surface")
-	if o.harness == "codex" {
+	if o.harness == "codex" || o.harness == "cursor" {
 		costIssue(&r, "codex_hook_usage_unsupported")
 	}
-	if o.harness != "omp" && o.harness != "codex" && o.harness != "pi" {
+	if o.harness != "omp" && o.harness != "codex" && o.harness != "pi" && o.harness != "cursor" {
 		costIssue(&r, "unsupported_harness")
 	}
 	return r
@@ -545,7 +545,7 @@ func costSnapshotTx(ctx context.Context, tx *sql.Tx, q cost.Selection) (cost.Sna
 		}
 		r := o.record()
 		key := costKey(o.session, o.harness, o.source, o.agent, r.Provider, r.ResponseID)
-		if r.Scope == "turn" && o.harness == "codex" {
+		if r.Scope == "turn" && (o.harness == "codex" || o.harness == "cursor") {
 			// A turn.started generation is authoritative even when completions omit
 			// turn_id; never match a native turn to provider requests by adjacency.
 			if o.generation > 0 {

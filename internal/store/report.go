@@ -258,7 +258,7 @@ func reportEventKind(harness, typ, item string) (string, bool) {
 			return "", true
 		}
 	}
-	if harness == "codex" {
+	if harness == "codex" || harness == "cursor" {
 		switch typ {
 		case "SessionStart", "thread.started":
 			return "session.started", true
