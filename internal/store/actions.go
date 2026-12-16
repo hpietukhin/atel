@@ -34,7 +34,7 @@ func actionProjection(scope string) string {
  FROM events
  WHERE ((harness IN ('omp','pi') AND type IN ('tool_call','tool_execution_start','tool_result',
  'tool_execution_end','tool_execution_update','tool_approval_requested','tool_approval_resolved'))
- OR (harness = 'codex' AND type IN ('PreToolUse','PermissionRequest','PostToolUse',
+ OR (harness IN ('codex','cursor') AND type IN ('PreToolUse','PermissionRequest','PostToolUse',
  'item.started','item.completed','turn.started')))` + scope + `
 ), observations AS (
  SELECT *,

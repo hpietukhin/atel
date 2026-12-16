@@ -46,7 +46,7 @@ func Normalize(harness, sessionID string, raw []byte) (model.Input, error) {
 	}
 	in.HarnessVersion = text(outer, "harness_version")
 	in.WorkingDirectory = first(text(event, "cwd"), in.WorkingDirectory)
-	if harness == "codex" {
+	if harness == "codex" || harness == "cursor" {
 		in.Type = first(text(event, "hook_event_name"), in.Type)
 		in.SourceSessionID = first(text(event, "session_id"), text(event, "thread_id"))
 		in.AgentID = text(event, "agent_id")
